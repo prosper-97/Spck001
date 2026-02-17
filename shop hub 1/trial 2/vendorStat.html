@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Portal | Shop Hub</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #6366f1; /* Modern Indigo */
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 1. Profile & Quick Actions */
+        .vendor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 { margin: 0; font-size: 1.2rem; }
+        .welcome p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+
+        .add-product-btn {
+            background: var(--brand);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* 2. Bento Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .stat-card label { font-size: 0.75rem; color: var(--text-muted); }
+        .stat-card .value { display: block; font-size: 1.1rem; font-weight: 700; margin-top: 5px; }
+        .stat-card .trend { font-size: 0.7rem; color: var(--success); font-weight: 600; }
+
+        /* 3. Recent Orders List */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .order-list {
+            background: var(--surface);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+        }
+
+        .order-item {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .order-info h4 { margin: 0; font-size: 0.9rem; }
+        .order-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* 4. Bottom Tab Bar (Vendor Mode) */
+        .vendor-nav {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background: var(--surface);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .nav-link { text-decoration: none; color: var(--text-muted); text-align: center; font-size: 0.65rem; }
+        .nav-link.active { color: var(--brand); }
+    </style>
+</head>
+<body>
+
+    <div class="vendor-header">
+        <div class="welcome">
+            <h2>Skyline Tech Store</h2>
+            <p>Verified Vendor</p>
+        </div>
+        <button class="add-product-btn">
+            <i data-lucide="plus" size="18"></i> Add
+        </button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <label>Today's Sales</label>
+            <span class="value">₦ 240,500</span>
+            <span class="trend">↑ 12%</span>
+        </div>
+        <div class="stat-card">
+            <label>Active Orders</label>
+            <span class="value">14</span>
+            <span class="trend">Pending</span>
+        </div>
+        <div class="stat-card">
+            <label>Store Rating</label>
+            <span class="value">4.8 / 5.0</span>
+            <span class="trend">Excellent</span>
+        </div>
+        <div class="stat-card">
+            <label>Payouts</label>
+            <span class="value">₦ 1.2M</span>
+            <span class="trend">Next: Fri</span>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <h3 style="font-size: 1rem;">Recent Orders</h3>
+        <a href="#" style="font-size: 0.8rem; color: var(--brand); text-decoration: none;">View All</a>
+    </div>
+
+    <div class="order-list">
+        <div class="order-item">
+            <div class="order-info">
+                <h4>Order #8821</h4>
+                <span>2 mins ago • 1 item</span>
+            </div>
+            <div class="status-pill">Processing</div>
+        </div>
+        <div class="order-item">
+            <div class="order-info">
+                <h4>Order #8820</h4>
+                <span>1 hour ago • 3 items</span>
+            </div>
+            <div class="status-pill" style="background: #d1fae5; color: #059669;">Shipped</div>
+        </div>
+        <div class="order-item">
+            <div class="order-info">
+                <h4>Order #8819</h4>
+                <span>4 hours ago • 1 item</span>
+            </div>
+            <div class="status-pill">Processing</div>
+        </div>
+    </div>
+
+    <nav class="vendor-nav">
+        <a href="#" class="nav-link active"><i data-lucide="layout-dashboard"></i><br>Stats</a>
+        <a href="#" class="nav-link"><i data-lucide="package"></i><br>Products</a>
+        <a href="#" class="nav-link"><i data-lucide="shopping-cart"></i><br>Orders</a>
+        <a href="#" class="nav-link"><i data-lucide="settings"></i><br>Settings</a>
+    </nav>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

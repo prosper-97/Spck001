@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PASO STATUS INFO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/recharts/umd/Recharts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/zustand/umd/index.production.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/date-fns"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { create: createStore } = window.zustand;
+    const { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = window.Recharts;
+    const { format, parseISO, isSameDay, startOfDay, addDays } = window.dateFns;
+
+    // State management with Zustand
+    const useStore = createStore((set, get) => ({
+      categories: [
+        { id: 'habits', name: 'Habits', trackingMethod: 'streak-line', items: [] }, // e.g., line chart for streaks
+        { id: 'workout', name: 'Workout', trackingMethod: 'progress-bar', items: [] }, // e.g., bar chart for progress
+      ],
+      data: {}, // { categoryId: { date: { itemId: value } } }
+      addCategory: (name, trackingMethod) => set((state) => ({
+        categories: [...state.categories, { id: name.toLowerCase().replace(/\s/g, '-'), name, trackingMethod, items: [] }]
+      })),
+      addItemToCategory: (categoryId, itemName) => set((state) => ({
+        categories: state.categories.map(cat => 
+          cat.id === categoryId ? { ...cat, items: [...cat.items, { id: itemName.toLowerCase().replace(/\s/g, '-'), name: itemName }] } : cat
+        )
+      })),
+      updateData: (categoryId, itemId, date, value) => set((state) => {
+        const key = `\( {categoryId}- \){itemId}`;
+        const existing = state.data[key] || {};
+        return {
+          data: {
+            ...state.data,
+            [key]: {
+              ...existing,
+              [date]: value
+            }
+          }
+        };
+      }),
+      getDataForCategory: (categoryId) => {
+        const cat = get().categories.find(c => c.id === categoryId);
+        if (!cat) return [];
+        
+        // Aggregate data for charts
+        const today = startOfDay(new Date()).toISOString().split('T')[0];
+        const dates = Array.from({ length: 30 }, (_, i) => format(addDays(new Date(today), -i), 'yyyy-MM-dd')).reverse();
+        
+        return dates.map(date => {
+          let value = 0;
+          cat.items.forEach(item => {
+            const key = `\( {categoryId}- \){item.id}`;
+            value += get().data[key]?.[date] || 0;
+          });
+          return { date, value: value / (cat.items.length || 1) }; // Average for simplicity
+        });
+      },
+      getStreakForItem: (categoryId, itemId) => {
+        const key = `\( {categoryId}- \){itemId}`;
+        const data = get().data[key] || {};
+        let streak = 0;
+        let current = startOfDay(new Date());
+        while (data[format(current, 'yyyy-MM-dd')] > 0) {
+          streak++;
+          current = addDays(current, -1);
+        }
+        return streak;
+      },
+      getPieDataForCategory: (categoryId) => {
+        const cat = get().categories.find(c => c.id === categoryId);
+        return cat.items.map(item => ({
+          name: item.name,
+          value: get().getStreakForItem(categoryId, item.id)
+        }));
+      },
+      // Football-style ranking: Simple ELO-like score based on consistency
+      getRankingForCategory: (categoryId) => {
+        const cat = get().categories.find(c => c.id === categoryId);
+        return cat.items.map(item => {
+          const streak = get().getStreakForItem(categoryId, item.id);
+          const totalDays = Object.keys(get().data[`\( {categoryId}- \){item.id}`] || {}).length;
+          const score = (streak * 10) + (totalDays * 5); // Arbitrary ELO-inspired formula
+          return { name: item.name, score };
+        }).sort((a, b) => b.score - a.score);
+      }
+    }));
+
+    // Main App
+    function App() {
+      const [activeTab, setActiveTab] = React.useState('checklist');
+      return (
+        <div className="min-h-screen">
+          <header className="bg-blue-600 text-white p-4 text-center font-bold text-2xl">
+            PASO STATUS INFO
+          </header>
+          <nav className="flex justify-around bg-gray-200 p-2">
+            <button onClick={() => setActiveTab('checklist')} className={`px-4 py-2 ${activeTab === 'checklist' ? 'bg-blue-500 text-white' : ''}`}>Checklist</button>
+            <button onClick={() => setActiveTab('calendar')} className={`px-4 py-2 ${activeTab === 'calendar' ? 'bg-blue-500 text-white' : ''}`}>Calendar</button>
+            <button onClick={() => setActiveTab('stats')} className={`px-4 py-2 ${activeTab === 'stats' ? 'bg-blue-500 text-white' : ''}`}>Stats</button>
+            <button onClick={() => setActiveTab('plus')} className={`px-4 py-2 ${activeTab === 'plus' ? 'bg-blue-500 text-white' : ''}`}>Plus</button>
+          </nav>
+          <main className="p-4">
+            {activeTab === 'checklist' && <Checklist />}
+            {activeTab === 'calendar' && <Calendar />}
+            {activeTab === 'stats' && <Stats />}
+            {activeTab === 'plus' && <Plus />}
+          </main>
+        </div>
+      );
+    }
+
+    // Checklist Component
+    function Checklist() {
+      const categories = useStore(state => state.categories);
+      const updateData = useStore(state => state.updateData);
+      const today = new Date().toISOString().split('T')[0];
+
+      return (
+        <div>
+          <h2 className="text-xl font-bold mb-4">Daily Checklist</h2>
+          {categories.map(cat => (
+            <div key={cat.id} className="mb-6">
+              <h3 className="text-lg font-semibold">{cat.name}</h3>
+              {cat.items.map(item => (
+                <div key={item.id} className="flex items-center mb-2">
+                  <input 
+                    type="checkbox" 
+                    id={`\( {cat.id}- \){item.id}`}
+                    onChange={(e) => updateData(cat.id, item.id, today, e.target.checked ? 1 : 0)}
+                    className="mr-2"
+                  />
+                  <label htmlFor={`\( {cat.id}- \){item.id}`}>{item.name}</label>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Calendar Component
+    function Calendar() {
+      const categories = useStore(state => state.categories);
+      const updateData = useStore(state => state.updateData);
+      const [selectedDate, setSelectedDate] = React.useState(new Date().toISOString().split('T')[0]);
+
+      return (
+        <div>
+          <h2 className="text-xl font-bold mb-4">Calendar</h2>
+          <input 
+            type="date" 
+            value={selectedDate} 
+            onChange={(e) => setSelectedDate(e.target.value)} 
+            className="mb-4 p-2 border"
+          />
+          {categories.map(cat => (
+            <div key={cat.id} className="mb-6">
+              <h3 className="text-lg font-semibold">{cat.name}</h3>
+              {cat.items.map(item => (
+                <div key={item.id} className="flex items-center mb-2">
+                  <input 
+                    type="checkbox" 
+                    id={`\( {cat.id}- \){item.id}-${selectedDate}`}
+                    defaultChecked={useStore.getState().data[`\( {cat.id}- \){item.id}`]?.[selectedDate] > 0}
+                    onChange={(e) => updateData(cat.id, item.id, selectedDate, e.target.checked ? 1 : 0)}
+                    className="mr-2"
+                  />
+                  <label htmlFor={`\( {cat.id}- \){item.id}-${selectedDate}`}>{item.name}</label>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Stats Component
+    function Stats() {
+      const categories = useStore(state => state.categories);
+      const getDataForCategory = useStore(state => state.getDataForCategory);
+      const getPieDataForCategory = useStore(state => state.getPieDataForCategory);
+      const getRankingForCategory = useStore(state => state.getRankingForCategory);
+      const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+
+      return (
+        <div>
+          <h2 className="text-xl font-bold mb-4">Progress Stats (Real-time Updates)</h2>
+          {categories.map(cat => (
+            <div key={cat.id} className="mb-8">
+              <h3 className="text-lg font-semibold mb-2">{cat.name} - {cat.trackingMethod}</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                {cat.trackingMethod === 'streak-line' && (
+                  <LineChart data={getDataForCategory(cat.id)}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="value" stroke="#8884d8" name="Streak/Completion" />
+                  </LineChart>
+                )}
+                {cat.trackingMethod === 'progress-bar' && (
+                  <BarChart data={getDataForCategory(cat.id)}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="value" fill="#8884d8" name="Progress" />
+                  </BarChart>
+                )}
+                {cat.trackingMethod === 'completion-pie' && (
+                  <PieChart>
+                    <Pie data={getPieDataForCategory(cat.id)} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
+                      {getPieDataForCategory(cat.id).map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                )}
+                {cat.trackingMethod === 'football-ranking' && (
+                  <div className="p-4 bg-white rounded shadow">
+                    <ul>
+                      {getRankingForCategory(cat.id).map((rank, i) => (
+                        <li key={i} className="mb-2">#{i+1}: {rank.name} - Score: {rank.score}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </ResponsiveContainer>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Plus Component
+    function Plus() {
+      const addCategory = useStore(state => state.addCategory);
+      const addItemToCategory = useStore(state => state.addItemToCategory);
+      const categories = useStore(state => state.categories);
+      const [newCatName, setNewCatName] = React.useState('');
+      const [newCatMethod, setNewCatMethod] = React.useState('streak-line');
+      const [selectedCat, setSelectedCat] = React.useState('');
+      const [newItemName, setNewItemName] = React.useState('');
+
+      const handleAddCategory = () => {
+        if (newCatName) {
+          addCategory(newCatName, newCatMethod);
+          setNewCatName('');
+        }
+      };
+
+      const handleAddItem = () => {
+        if (selectedCat && newItemName) {
+          addItemToCategory(selectedCat, newItemName);
+          setNewItemName('');
+        }
+      };
+
+      return (
+        <div>
+          <h2 className="text-xl font-bold mb-4">Add More</h2>
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-2">Add Category</h3>
+            <input 
+              type="text" 
+              value={newCatName} 
+              onChange={(e) => setNewCatName(e.target.value)} 
+              placeholder="Category Name" 
+              className="p-2 border mb-2 w-full"
+            />
+            <select 
+              value={newCatMethod} 
+              onChange={(e) => setNewCatMethod(e.target.value)} 
+              className="p-2 border mb-2 w-full"
+            >
+              <option value="streak-line">Streak Line Graph (e.g., for habits)</option>
+              <option value="progress-bar">Progress Bar/Histogram (e.g., for workouts)</option>
+              <option value="completion-pie">Completion Pie Chart</option>
+              <option value="football-ranking">Football-Style Ranking (ELO-like score)</option>
+            </select>
+            <button onClick={handleAddCategory} className="bg-blue-500 text-white px-4 py-2">Add Category</button>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold mb-2">Add Item to Category</h3>
+            <select 
+              value={selectedCat} 
+              onChange={(e) => setSelectedCat(e.target.value)} 
+              className="p-2 border mb-2 w-full"
+            >
+              <option value="">Select Category</option>
+              {categories.map(cat => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+            <input 
+              type="text" 
+              value={newItemName} 
+              onChange={(e) => setNewItemName(e.target.value)} 
+              placeholder="Item Name (e.g., 'Run 5km')" 
+              className="p-2 border mb-2 w-full"
+            />
+            <button onClick={handleAddItem} className="bg-blue-500 text-white px-4 py-2">Add Item</button>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product | Vendor Hub</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #6366f1;
+            --bg: #ffffff;
+            --input-bg: #f1f5f9;
+            --text-main: #0f172a;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background: #f8fafc;
+            color: var(--text-main);
+            padding-bottom: 40px;
+        }
+
+        /* 1. Navigation Header */
+        .nav-header {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        /* 2. Form Container */
+        .form-container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        h3 { margin-top: 0; font-size: 1rem; margin-bottom: 15px; }
+
+        /* 3. Image Upload Area (Mobile-Optimized) */
+        .image-upload {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand);
+            background: #fdfdff;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .image-upload:active { background: #eef2ff; border-color: var(--brand); }
+
+        /* 4. Styled Inputs */
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: #475569; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline-color: var(--brand);
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* 5. Action Button */
+        .submit-btn {
+            background: var(--brand);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 10px;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .submit-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="nav-header">
+        <i data-lucide="arrow-left" onclick="history.back()"></i>
+        <span style="font-weight: 700;">List New Product</span>
+    </div>
+
+    <div class="form-container">
+        
+        <div class="form-section">
+            <h3>Product Media</h3>
+            <div class="image-upload">
+                <i data-lucide="camera" size="32"></i>
+                <span style="font-size: 0.8rem; margin-top: 8px;">Upload Photos (Max 5)</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Basic Information</h3>
+            <div class="input-group">
+                <label>Product Name</label>
+                <input type="text" placeholder="e.g. iPhone 15 Pro Max">
+            </div>
+            
+            <div class="input-group">
+                <label>Category</label>
+                <select>
+                    <option>Select Category</option>
+                    <option>Electronics</option>
+                    <option>Fashion</option>
+                    <option>Home & Office</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Description</label>
+                <textarea rows="4" placeholder="Tell customers about your item..."></textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Pricing & Stock</h3>
+            <div class="row">
+                <div class="input-group">
+                    <label>Price (₦)</label>
+                    <input type="number" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label>Sale Price (Optional)</label>
+                    <input type="number" placeholder="0.00">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Quantity in Stock</label>
+                <input type="number" placeholder="e.g. 10">
+            </div>
+        </div>
+
+        <button class="submit-btn">Publish to Shop Hub</button>
+
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

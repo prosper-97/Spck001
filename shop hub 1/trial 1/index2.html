@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Hub | Pro Marketplace</title>
+    <script src="https://unpkg.com/lucide@latest"></script> <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* 1. Modern Glass Header */
+        header {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* 2. Professional Hero Section */
+        .hero {
+            padding: 120px 20px 60px;
+            text-align: center;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        /* 3. The Search Bar (Marketplace Style) */
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 18px 25px;
+            border-radius: 50px;
+            border: 1px solid var(--accent);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-container input:focus {
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        /* 4. Live Stats (Trust Builder) */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat-item span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stat-item label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* 5. Responsive Category Grid */
+        .categories {
+            padding: 40px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .cat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .cat-card:hover {
+            border-color: var(--accent);
+            background: #2d3a4f;
+        }
+
+        /* Bottom Nav for Mobile */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; width: 100%;
+            background: var(--card);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-item { color: var(--text-dim); font-size: 0.7rem; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="font-weight: 800; font-size: 1.4rem;">SHOP<span style="color: var(--accent);">HUB</span></div>
+        <i data-lucide="shopping-bag" style="color: var(--accent);"></i>
+    </header>
+
+    <section class="hero">
+        <h1>Scale Your Connection</h1>
+        <p>The premium hub connecting global vendors with thousands of high-intent customers daily.</p>
+        
+        <div class="search-container">
+            <input type="text" placeholder="Search vendors or products...">
+        </div>
+
+        <div class="stats">
+            <div class="stat-item"><span>12k+</span><label>Vendors</label></div>
+            <div class="stat-item"><span>4.9</span><label>Avg Rating</label></div>
+            <div class="stat-item"><span>2M+</span><label>Customers</label></div>
+        </div>
+    </section>
+
+    <div class="categories">
+        <div class="cat-card">Electronics</div>
+        <div class="cat-card">Fashion</div>
+        <div class="cat-card">Home Gear</div>
+        <div class="cat-card">Auto</div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item">Explore</div>
+        <div class="nav-item">Vendors</div>
+        <div class="nav-item">Search</div>
+        <div class="nav-item">Profile</div>
+    </div>
+
+    <script>
+        lucide.createIcons(); // Initialize icons
+    </script>
+</body>
+</html>

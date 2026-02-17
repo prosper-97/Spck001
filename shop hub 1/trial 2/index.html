@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Hub | The Next Gen Marketplace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --brand: #ff9900; /* Jumia orange, but more vibrant */
+            --bg: #f4f7fe;
+            --white: #ffffff;
+            --text: #1a1c21;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px; /* Space for mobile nav */
+        }
+
+        /* 1. Integrated Search Header */
+        header {
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-weight: 800; font-size: 1.4rem; letter-spacing: -1px; }
+        .logo span { color: var(--brand); }
+
+        .search-bar {
+            background: #f0f2f5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            margin-left: 10px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        /* 2. Modern Category "Pills" */
+        .categories-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 5px 0;
+            scrollbar-width: none;
+        }
+
+        .cat-pill {
+            background: var(--white);
+            padding: 8px 18px;
+            border-radius: 50px;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            border: 1px solid #eee;
+        }
+
+        .cat-pill.active { background: var(--brand); color: white; border-color: var(--brand); }
+
+        /* 3. Hero Bento Section */
+        .hero-bento {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 150px;
+            gap: 12px;
+            padding: 15px;
+        }
+
+        .main-banner {
+            background: linear-gradient(45deg, #1a1c21, #334155);
+            border-radius: 20px;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .side-banner {
+            background: var(--brand);
+            border-radius: 20px;
+            padding: 15px;
+            color: white;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* 4. The Leveled-Up Product Grid */
+        .section-title { padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title a { color: var(--brand); text-decoration: none; font-size: 0.8rem; font-weight: bold; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Mobile default */
+            gap: 12px;
+            padding: 0 15px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 12px;
+            position: relative;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+        }
+
+        .product-card:hover { transform: translateY(-5px); }
+
+        .badge {
+            position: absolute;
+            top: 10px; left: 10px;
+            background: #ff4757;
+            color: white;
+            font-size: 0.6rem;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 800;
+        }
+
+        .img-placeholder {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center; justify-content: center;
+            color: #cbd5e1;
+        }
+
+        .price { font-weight: 800; font-size: 1.1rem; margin: 5px 0; }
+        .old-price { font-size: 0.75rem; text-decoration: line-through; color: #94a3b8; margin-left: 5px; }
+
+        /* 5. Floating Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: rgba(26, 28, 33, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 25px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 2000;
+        }
+
+        .nav-link { color: #94a3b8; text-decoration: none; display: flex; flex-direction: column; align-items: center; font-size: 0.6rem; gap: 4px; }
+        .nav-link.active { color: var(--brand); }
+
+        /* Desktop Adjustments */
+        @media (min-width: 768px) {
+            .product-grid { grid-template-columns: repeat(4, 1fr); }
+            .hero-bento { grid-template-rows: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="logo">SHOP<span>HUB</span></div>
+            <div style="display: flex; gap: 15px;">
+                <i data-lucide="bell"></i>
+                <i data-lucide="shopping-cart"></i>
+            </div>
+        </div>
+        <div class="search-bar">
+            <i data-lucide="search" size="18" color="#94a3b8"></i>
+            <input type="text" placeholder="Search for vendors or items...">
+        </div>
+        <div class="categories-scroll">
+            <div class="cat-pill active">All</div>
+            <div class="cat-pill">Supermarket</div>
+            <div class="cat-pill">Fashion</div>
+            <div class="cat-pill">Phones</div>
+            <div class="cat-pill">Computing</div>
+            <div class="cat-pill">Electronics</div>
+        </div>
+    </header>
+
+    <div class="hero-bento">
+        <div class="main-banner">
+            <small>New Arrival</small>
+            <h2 style="margin: 5px 0;">The Ultra Book Pro</h2>
+            <button style="width: fit-content; padding: 8px 15px; border-radius: 8px; border: none; font-weight: bold; background: var(--brand); color: white;">Shop Now</button>
+        </div>
+        <div class="side-banner">
+            Flash Sales 05:22:10
+        </div>
+    </div>
+
+    <div class="section-title">
+        <h3>Top Deals</h3>
+        <a href="#">See All</a>
+    </div>
+
+    <div class="product-grid">
+        <div class="product-card">
+            <div class="badge">-25%</div>
+            <div class="img-placeholder"><i data-lucide="smartphone" size="40"></i></div>
+            <div style="font-size: 0.8rem; color: #64748b;">Phone Brand X</div>
+            <div class="price">₦ 120,000 <span class="old-price">₦ 150,000</span></div>
+            <div style="font-size: 0.7rem; color: #22c55e;">6 items left</div>
+        </div>
+
+        <div class="product-card">
+            <div class="badge">-10%</div>
+            <div class="img-placeholder"><i data-lucide="headphones" size="40"></i></div>
+            <div style="font-size: 0.8rem; color: #64748b;">Wireless Pods Pro</div>
+            <div class="price">₦ 15,500 <span class="old-price">₦ 17,000</span></div>
+            <div style="font-size: 0.7rem; color: #22c55e;">In Stock</div>
+        </div>
+
+        <div class="product-card">
+            <div class="img-placeholder"><i data-lucide="watch" size="40"></i></div>
+            <div style="font-size: 0.8rem; color: #64748b;">Smart Watch G3</div>
+            <div class="price">₦ 45,000</div>
+            <div style="font-size: 0.7rem; color: #22c55e;">Free Delivery</div>
+        </div>
+        
+        <div class="product-card">
+            <div class="img-placeholder"><i data-lucide="laptop" size="40"></i></div>
+            <div style="font-size: 0.8rem; color: #64748b;">Business Laptop</div>
+            <div class="price">₦ 350,000</div>
+            <div style="font-size: 0.7rem; color: #22c55e;">Official Store</div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-link active"><i data-lucide="home"></i>Home</a>
+        <a href="#" class="nav-link"><i data-lucide="layout-grid"></i>Categories</a>
+        <a href="#" class="nav-link"><i data-lucide="user"></i>Account</a>
+        <a href="#" class="nav-link"><i data-lucide="help-circle"></i>Help</a>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
